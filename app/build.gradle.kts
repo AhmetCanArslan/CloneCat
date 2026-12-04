@@ -8,7 +8,7 @@ android {
 
     defaultConfig {
         applicationId = "com.arslan.clonecat"
-        minSdk = 30
+        minSdk = 28
         targetSdk = 36
         versionCode = 5
         versionName = "1.3"

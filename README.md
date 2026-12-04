@@ -47,7 +47,7 @@ Pin a shortcut that opens an app inside another user directly from the launcher.
 
 ## Requirements
 
-- Android 11 (API 30) or newer
+- Android 9 (API 28) or newer
 - Shizuku installed and running
 - The users must already exist on the device
 
@@ -61,7 +61,7 @@ CloneCat does not create or delete Android users. Set the profiles up in system 
 ./gradlew lint                   # Android lint
 ```
 
-compileSdk 36, targetSdk 36, minSdk 30. Views + viewBinding, no Compose. AGP 9 built-in Kotlin support.
+compileSdk 36, targetSdk 36, minSdk 28. Views + viewBinding, no Compose. AGP 9 built-in Kotlin support.
 
 ## Known device limits
 
