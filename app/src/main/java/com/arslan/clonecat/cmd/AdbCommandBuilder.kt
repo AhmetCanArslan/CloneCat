@@ -1,5 +1,6 @@
 package com.arslan.clonecat.cmd
 
+import android.os.Build
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 
 data class DeviceCommand(val argv: String, val label: String)
@@ -75,7 +76,10 @@ object AdbCommandBuilder {
     fun startActivity(userId: Int, component: String) =
         DeviceCommand("am start --user $userId -n $component", "Launch $component in user $userId")
 
-    fun startUser(userId: Int) = DeviceCommand("am start-user -w $userId", "Start user $userId")
+    fun startUser(userId: Int) = DeviceCommand(
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) "am start-user -w $userId" else "am start-user $userId",
+        "Start user $userId"
+    )
 
     fun stopUser(userId: Int) = DeviceCommand("am stop-user -f $userId", "Stop user $userId")
 
