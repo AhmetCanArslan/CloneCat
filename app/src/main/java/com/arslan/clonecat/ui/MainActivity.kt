@@ -67,6 +67,7 @@ class MainActivity : BaseActivity() {
         binding.userList.layoutManager = LinearLayoutManager(this)
         binding.userList.adapter = adapter
         binding.swipeRefresh.setOnRefreshListener { load() }
+        binding.createProfileButton.setOnClickListener { confirmCreateProfile() }
         binding.cloneFab.setOnClickListener {
             clonePicker.launch(Intent(this, ClonePickerActivity::class.java))
         }
@@ -153,10 +154,27 @@ class MainActivity : BaseActivity() {
             .show()
     }
 
+    private fun confirmCreateProfile() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.action_create_profile)
+            .setMessage(R.string.create_profile_message)
+            .setPositiveButton(R.string.create) { _, _ ->
+                lifecycleScope.launch {
+                    val result = UserRepository.createWorkProfile("Work")
+                    toast(if (result.success) getString(R.string.done) else DeviceErrors.explain(this@MainActivity, result))
+                    load()
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     private fun load() {
         lifecycleScope.launch {
             users = UserRepository.listUsers()
             adapter.submit(users)
+            binding.createProfileButton.visibility =
+                if (users.none { it.type == UserType.MANAGED }) View.VISIBLE else View.GONE
             binding.swipeRefresh.isRefreshing = false
             binding.emptyView.visibility = if (users.isEmpty()) View.VISIBLE else View.GONE
             syncShortcuts(users)

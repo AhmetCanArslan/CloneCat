@@ -141,4 +141,7 @@
     <string name="about_open">GitHub\'ı aç</string>
     <string name="action_donate">Bana bir kahve ısmarla</string>
     <string name="force_stop">Durdurmaya zorla</string>
+    <string name="action_create_profile">İş profili oluştur</string>
+    <string name="create_profile_message">Yeni bir iş profili oluşturulsun mu? Bazı cihazlar yalnızca bir taneye izin verir; kurulumun Ayarlar\'dan tamamlanması gerekebilir.</string>
+    <string name="create">Oluştur</string>
 </resources>

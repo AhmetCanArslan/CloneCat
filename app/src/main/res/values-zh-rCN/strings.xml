@@ -141,4 +141,7 @@
     <string name="about_open">打开 GitHub</string>
     <string name="action_donate">请我喝杯咖啡</string>
     <string name="force_stop">强行停止</string>
+    <string name="action_create_profile">创建工作资料</string>
+    <string name="create_profile_message">创建新的工作资料？部分设备只允许一个；可能需要在设置中完成配置。</string>
+    <string name="create">创建</string>
 </resources>
