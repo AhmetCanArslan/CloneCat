@@ -1,5 +1,6 @@
 package com.arslan.clonecat.cmd
 
+import android.annotation.SuppressLint
 import android.os.Build
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 
@@ -90,9 +91,11 @@ object AdbCommandBuilder {
         "Unlock user $userId"
     )
 
+    @delegate:SuppressLint("SoonBlockedPrivateApi")
     private val quietModeCode by lazy {
-        HiddenApiBypass.getStaticFields(Class.forName("android.os.IUserManager\$Stub"))
-            .first { it.name == "TRANSACTION_requestQuietModeEnabled" }
+        HiddenApiBypass.addHiddenApiExemptions("Landroid/os/IUserManager")
+        Class.forName("android.os.IUserManager\$Stub")
+            .getDeclaredField("TRANSACTION_requestQuietModeEnabled")
             .apply { isAccessible = true }
             .getInt(null)
     }
