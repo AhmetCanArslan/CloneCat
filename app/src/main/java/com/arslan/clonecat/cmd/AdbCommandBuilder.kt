@@ -90,6 +90,9 @@ object AdbCommandBuilder {
     fun forceStop(userId: Int, pkg: String) =
         DeviceCommand("am force-stop --user $userId $pkg", "Force stop $pkg in user $userId")
 
+    fun createWorkProfile(name: String) =
+        DeviceCommand("pm create-user --profileOf 0 --managed '$name'", "Create work profile")
+
     fun switchUser(userId: Int) = DeviceCommand("am switch-user $userId", "Switch to user $userId")
 
     fun unlockUser(userId: Int, credential: String) = DeviceCommand(
