@@ -121,6 +121,8 @@ object UserRepository {
 
     suspend fun createWorkProfile(name: String) = Device.run(AdbCommandBuilder.createWorkProfile(name))
 
+    suspend fun removeUser(id: Int) = Device.run(AdbCommandBuilder.removeUser(id))
+
     suspend fun switchUser(id: Int) = Device.run(AdbCommandBuilder.switchUser(id))
 
     suspend fun unlock(id: Int, credential: String) =

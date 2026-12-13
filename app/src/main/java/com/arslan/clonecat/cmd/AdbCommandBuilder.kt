@@ -93,6 +93,8 @@ object AdbCommandBuilder {
     fun createWorkProfile(name: String) =
         DeviceCommand("pm create-user --profileOf 0 --managed '$name'", "Create work profile")
 
+    fun removeUser(userId: Int) = DeviceCommand("pm remove-user $userId", "Remove user $userId")
+
     fun switchUser(userId: Int) = DeviceCommand("am switch-user $userId", "Switch to user $userId")
 
     fun unlockUser(userId: Int, credential: String) = DeviceCommand(
