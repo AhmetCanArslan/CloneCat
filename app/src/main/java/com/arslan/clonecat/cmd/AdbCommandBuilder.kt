@@ -25,6 +25,9 @@ object AdbCommandBuilder {
         "Scan packages via dumpsys"
     )
 
+    fun isInstalled(userId: Int, pkg: String) =
+        DeviceCommand("pm list packages --user $userId $pkg", "Check $pkg in user $userId")
+
     fun listFrozen(userId: Int) =
         DeviceCommand("pm list packages -d --user $userId", "List frozen apps of user $userId")
 

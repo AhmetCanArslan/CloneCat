@@ -195,7 +195,7 @@ object AppRepository {
     suspend fun install(userId: Int, pkg: String, sources: List<Int> = listOf(0)): ShellResult {
         synchronized(appCache) { appCache.remove(userId) }
         val existing = Device.run(AdbCommandBuilder.installExisting(userId, pkg))
-        if (existing.success && !existing.output.contains("Failure", ignoreCase = true)) return existing
+        if (existing.success && !existing.output.contains("Failure", ignoreCase = true) && reallyInstalled(userId, pkg)) return existing
 
         val hadPlay = installerOf(pkg) == PLAY
         val session = sessionInstall(userId, pkg, sources) ?: return existing
@@ -203,6 +203,11 @@ object AppRepository {
             synchronized(lostPlaySource) { lostPlaySource.add(pkg) }
         }
         return session
+    }
+
+    private suspend fun reallyInstalled(userId: Int, pkg: String): Boolean {
+        val check = Device.run(AdbCommandBuilder.isInstalled(userId, pkg))
+        return !check.success || check.stdout.lines().any { it.trim() == "package:$pkg" }
     }
 
     private suspend fun installerOf(pkg: String): String? {
