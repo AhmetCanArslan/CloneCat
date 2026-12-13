@@ -171,6 +171,10 @@ class UserDetailActivity : BaseActivity() {
             pickUserColor()
             true
         }
+        R.id.action_remove_user -> {
+            confirmRemoveUser()
+            true
+        }
         R.id.action_switch_user -> {
             confirmSwitch()
             true
@@ -395,6 +399,21 @@ class UserDetailActivity : BaseActivity() {
             .setItems(arrayOf(getString(R.string.force_stop))) { _, _ ->
                 runUserAction { AppRepository.forceStop(user.id, app.packageName) }
             }
+            .show()
+    }
+
+    private fun confirmRemoveUser() {
+        if (user.id == 0) return
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.remove_user_title)
+            .setMessage(getString(R.string.remove_user_message, user.label(this)))
+            .setPositiveButton(R.string.remove) { _, _ ->
+                lifecycleScope.launch {
+                    val result = UserRepository.removeUser(user.id)
+                    if (!result.success) toast(DeviceErrors.explain(this@UserDetailActivity, result)) else finish()
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 

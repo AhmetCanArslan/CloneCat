@@ -141,6 +141,9 @@
     <string name="about_open">Open GitHub</string>
     <string name="action_donate">Buy me a coffee</string>
     <string name="force_stop">Force stop</string>
+    <string name="action_remove_user">Delete user</string>
+    <string name="remove_user_title">Delete this user?</string>
+    <string name="remove_user_message">%1$s and ALL of its apps and data will be permanently deleted. This cannot be undone.</string>
     <string name="action_create_profile">Create work profile</string>
     <string name="create_profile_message">Create a new work profile? Some devices allow only one; Android may need to finish setup in Settings.</string>
     <string name="create">Create</string>

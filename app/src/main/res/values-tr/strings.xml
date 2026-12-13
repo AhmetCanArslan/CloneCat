@@ -141,6 +141,9 @@
     <string name="about_open">GitHub\'ı aç</string>
     <string name="action_donate">Bana bir kahve ısmarla</string>
     <string name="force_stop">Durdurmaya zorla</string>
+    <string name="action_remove_user">Kullanıcıyı sil</string>
+    <string name="remove_user_title">Bu kullanıcı silinsin mi?</string>
+    <string name="remove_user_message">%1$s ve TÜM uygulamaları ile verileri kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
     <string name="action_create_profile">İş profili oluştur</string>
     <string name="create_profile_message">Yeni bir iş profili oluşturulsun mu? Bazı cihazlar yalnızca bir taneye izin verir; kurulumun Ayarlar\'dan tamamlanması gerekebilir.</string>
     <string name="create">Oluştur</string>
