@@ -87,6 +87,9 @@ object AdbCommandBuilder {
 
     fun stopUser(userId: Int) = DeviceCommand("am stop-user -f $userId", "Stop user $userId")
 
+    fun forceStop(userId: Int, pkg: String) =
+        DeviceCommand("am force-stop --user $userId $pkg", "Force stop $pkg in user $userId")
+
     fun switchUser(userId: Int) = DeviceCommand("am switch-user $userId", "Switch to user $userId")
 
     fun unlockUser(userId: Int, credential: String) = DeviceCommand(

@@ -248,6 +248,8 @@ object AppRepository {
         return Device.run(AdbCommandBuilder.installCommit(sessionId))
     }
 
+    suspend fun forceStop(userId: Int, pkg: String) = Device.run(AdbCommandBuilder.forceStop(userId, pkg))
+
     suspend fun uninstall(userId: Int, pkg: String): ShellResult {
         synchronized(appCache) { appCache.remove(userId) }
         return Device.run(AdbCommandBuilder.uninstall(userId, pkg))
