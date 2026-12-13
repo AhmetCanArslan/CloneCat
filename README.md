@@ -30,7 +30,9 @@ No root, no PC, no ADB cable. Everything runs on-device through Shizuku.
 - Browse installed apps of any user, including system apps
 - Install an app that already exists on the main user into another user
 - Uninstall apps from a specific user without touching the main profile
-- Start a stopped or idle user
+- Start or stop a user with one tap from the user list, or from a pinned pause/resume shortcut
+- Force stop a single app inside a user
+- Create a work profile and delete secondary users or profiles
 - Unlock a locked private space when an action needs it
 - Back up and restore per-user app selections and pinned shortcuts
 
@@ -49,9 +51,8 @@ Pin a shortcut that opens an app inside another user directly from the launcher.
 
 - Android 9 (API 28) or newer
 - Shizuku installed and running
-- The users must already exist on the device
 
-CloneCat does not create or delete Android users. Set the profiles up in system Settings first.
+CloneCat can create a work profile. Clone and private space profiles can only be created from system Settings.
 
 ## Build
 
