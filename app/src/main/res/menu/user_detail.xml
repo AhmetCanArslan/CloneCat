@@ -30,6 +30,10 @@
         android:title="@string/action_switch_user"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_pin_power"
+        android:title="@string/action_pin_power"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_remove_user"
         android:title="@string/action_remove_user"
         app:showAsAction="never" />

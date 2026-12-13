@@ -167,6 +167,13 @@ class UserDetailActivity : BaseActivity() {
             runUserAction { UserRepository.stopUser(user.id) }
             true
         }
+        R.id.action_pin_power -> {
+            lifecycleScope.launch {
+                val ok = ShortcutRepository.pinPower(this@UserDetailActivity, user)
+                toast(getString(if (ok) R.string.pin_requested else R.string.pin_unsupported))
+            }
+            true
+        }
         R.id.action_user_color -> {
             pickUserColor()
             true

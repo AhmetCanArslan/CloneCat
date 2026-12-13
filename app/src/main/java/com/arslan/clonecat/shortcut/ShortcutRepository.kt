@@ -51,6 +51,12 @@ object ShortcutRepository {
         return request(context, manager, buildFreeze(context, user))
     }
 
+    suspend fun pinPower(context: Context, user: DeviceUser): Boolean {
+        val manager = context.getSystemService(ShortcutManager::class.java) ?: return false
+        if (!manager.isRequestPinShortcutSupported) return false
+        return request(context, manager, buildFreeze(context, user, power = true))
+    }
+
     private fun request(context: Context, manager: ShortcutManager, shortcut: ShortcutInfo): Boolean {
         if (isPinned(manager, shortcut.id)) {
             return runCatching { manager.updateShortcuts(listOf(shortcut)); true }.getOrDefault(false)
