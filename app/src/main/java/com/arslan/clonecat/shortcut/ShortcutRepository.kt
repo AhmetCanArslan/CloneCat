@@ -22,6 +22,8 @@ object ShortcutRepository {
 
     fun freezeIdFor(userId: Int) = "z$userId"
 
+    fun powerIdFor(userId: Int) = "w$userId"
+
     fun isSupported(context: Context): Boolean =
         context.getSystemService(ShortcutManager::class.java)?.isRequestPinShortcutSupported == true
 
@@ -114,18 +116,19 @@ object ShortcutRepository {
             .build()
     }
 
-    fun buildFreeze(context: Context, user: DeviceUser): ShortcutInfo {
+    fun buildFreeze(context: Context, user: DeviceUser, power: Boolean = false): ShortcutInfo {
         val intent = Intent(context, FreezeActivity::class.java).apply {
             action = FreezeActivity.ACTION_TOGGLE
             `package` = context.packageName
-            data = android.net.Uri.parse("clonecat://freeze/${user.id}")
+            data = android.net.Uri.parse("clonecat://${if (power) "power" else "freeze"}/${user.id}")
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
             putExtra(FreezeActivity.EXTRA_USER_ID, user.id)
+            putExtra(FreezeActivity.EXTRA_POWER, power)
         }
 
-        val id = freezeIdFor(user.id)
-        val label = ShortcutCustomization.name(context, id)
-            ?: context.getString(com.arslan.clonecat.R.string.freeze_shortcut_label, user.label(context))
+        val id = if (power) powerIdFor(user.id) else freezeIdFor(user.id)
+        val labelRes = if (power) com.arslan.clonecat.R.string.power_shortcut_label else com.arslan.clonecat.R.string.freeze_shortcut_label
+        val label = ShortcutCustomization.name(context, id) ?: context.getString(labelRes, user.label(context))
 
         return ShortcutInfo.Builder(context, id)
             .setShortLabel(label)
@@ -140,6 +143,7 @@ object ShortcutRepository {
             when {
                 id == screenIdFor(user.id) -> buildUserScreen(context, user)
                 id == freezeIdFor(user.id) -> buildFreeze(context, user)
+                id == powerIdFor(user.id) -> buildFreeze(context, user, power = true)
                 id.startsWith("u${user.id}:") -> build(context, user, id.substringAfter(':'), null)
                 else -> null
             }
@@ -157,7 +161,7 @@ object ShortcutRepository {
         val stale = mutableListOf<String>()
 
         known.forEach { id ->
-            if (id[0] in "fz") {
+            if (id[0] in "fzw") {
                 val user = id.drop(1).toIntOrNull()?.let { usersById[it] }
                 if (user == null) stale.add(id) else alive.add(buildScreen(context, id, user))
                 return@forEach
@@ -182,7 +186,11 @@ object ShortcutRepository {
     }
 
     private suspend fun buildScreen(context: Context, id: String, user: DeviceUser): ShortcutInfo =
-        if (id[0] == 'z') buildFreeze(context, user) else buildUserScreen(context, user)
+        when (id[0]) {
+            'z' -> buildFreeze(context, user)
+            'w' -> buildFreeze(context, user, power = true)
+            else -> buildUserScreen(context, user)
+        }
 
     private fun isPinned(manager: ShortcutManager, id: String): Boolean =
         runCatching { manager.pinnedShortcuts.any { it.id == id && it.isEnabled } }.getOrDefault(false)

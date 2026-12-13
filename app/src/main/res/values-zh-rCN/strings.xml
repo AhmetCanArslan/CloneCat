@@ -147,6 +147,7 @@
     <string name="action_create_profile">创建工作资料</string>
     <string name="create_profile_message">创建新的工作资料？部分设备只允许一个；可能需要在设置中完成配置。</string>
     <string name="create">创建</string>
+    <string name="power_shortcut_label">%1$s 开/关</string>
     <string name="power_paused">已暂停该资料</string>
     <string name="power_resumed">已恢复该资料</string>
     <string name="tap_to_toggle">点按以启动或停止</string>
