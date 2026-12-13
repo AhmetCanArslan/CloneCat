@@ -107,7 +107,8 @@ class UserDetailActivity : BaseActivity() {
             },
             onLaunch = { app -> if (app.packageName in adapter.frozen) confirmUnfreeze(app) else launch(app) },
             onPin = { app -> pin(app) },
-            onRemove = { app -> confirmRemove(app) }
+            onRemove = { app -> confirmRemove(app) },
+            onMore = { app -> showAppActions(app) }
         )
         binding.appList.layoutManager = LinearLayoutManager(this)
         binding.appList.adapter = adapter
@@ -385,6 +386,15 @@ class UserDetailActivity : BaseActivity() {
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showAppActions(app: AppEntry) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(app.packageName)
+            .setItems(arrayOf(getString(R.string.force_stop))) { _, _ ->
+                runUserAction { AppRepository.forceStop(user.id, app.packageName) }
+            }
             .show()
     }
 

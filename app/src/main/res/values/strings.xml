@@ -140,4 +140,5 @@
     <string name="about_message">Version %1$s\n%2$s</string>
     <string name="about_open">Open GitHub</string>
     <string name="action_donate">Buy me a coffee</string>
+    <string name="force_stop">Force stop</string>
 </resources>

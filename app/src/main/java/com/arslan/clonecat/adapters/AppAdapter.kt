@@ -11,7 +11,8 @@ class AppAdapter(
     private val bindAsync: (AppEntry, (AppMetadata) -> Unit) -> Unit,
     private val onLaunch: (AppEntry) -> Unit,
     private val onPin: (AppEntry) -> Unit,
-    private val onRemove: (AppEntry) -> Unit
+    private val onRemove: (AppEntry) -> Unit,
+    private val onMore: (AppEntry) -> Unit
 ) : RecyclerView.Adapter<AppAdapter.Holder>() {
 
     data class AppMetadata(val label: String, val icon: android.graphics.drawable.Drawable?)
@@ -53,5 +54,6 @@ class AppAdapter(
         holder.binding.launchButton.setOnClickListener { onLaunch(app) }
         holder.binding.pinButton.setOnClickListener { onPin(app) }
         holder.binding.removeButton.setOnClickListener { onRemove(app) }
+        holder.itemView.setOnLongClickListener { onMore(app); true }
     }
 }

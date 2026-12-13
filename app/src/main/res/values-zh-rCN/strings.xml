@@ -140,4 +140,5 @@
     <string name="about_message">版本 %1$s\n%2$s</string>
     <string name="about_open">打开 GitHub</string>
     <string name="action_donate">请我喝杯咖啡</string>
+    <string name="force_stop">强行停止</string>
 </resources>
