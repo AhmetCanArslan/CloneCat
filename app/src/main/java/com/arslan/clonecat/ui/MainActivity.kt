@@ -53,6 +53,13 @@ class MainActivity : BaseActivity() {
                         .putExtra(UserDetailActivity.EXTRA_USER_RUNNING, user.running)
                 )
             },
+            onToggleRunning = { user ->
+                lifecycleScope.launch {
+                    val result = if (user.running) UserRepository.stopUser(user.id) else UserRepository.startUser(user.id)
+                    if (!result.success) toast(DeviceErrors.explain(this@MainActivity, result))
+                    load()
+                }
+            },
             onPinScreen = { user ->
                 val id = ShortcutRepository.screenIdFor(user.id)
                 val icon = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_apps_grid)

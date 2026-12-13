@@ -147,4 +147,5 @@
     <string name="action_create_profile">İş profili oluştur</string>
     <string name="create_profile_message">Yeni bir iş profili oluşturulsun mu? Bazı cihazlar yalnızca bir taneye izin verir; kurulumun Ayarlar\'dan tamamlanması gerekebilir.</string>
     <string name="create">Oluştur</string>
+    <string name="tap_to_toggle">Başlatmak veya durdurmak için dokun</string>
 </resources>

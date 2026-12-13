@@ -10,7 +10,8 @@ import com.arslan.clonecat.shortcut.UserColors
 
 class UserAdapter(
     private val onClick: (DeviceUser) -> Unit,
-    private val onPinScreen: (DeviceUser) -> Unit = {}
+    private val onPinScreen: (DeviceUser) -> Unit = {},
+    private val onToggleRunning: (DeviceUser) -> Unit = {}
 ) : RecyclerView.Adapter<UserAdapter.Holder>() {
 
     private val users = mutableListOf<DeviceUser>()
@@ -44,5 +45,6 @@ class UserAdapter(
             android.content.res.ColorStateList.valueOf(UserColors.of(context, user.id, user.type))
         holder.binding.pinScreenButton.setOnClickListener { onPinScreen(user) }
         holder.itemView.setOnClickListener { onClick(user) }
+        holder.binding.userMeta.setOnClickListener { if (user.id != 0) onToggleRunning(user) }
     }
 }

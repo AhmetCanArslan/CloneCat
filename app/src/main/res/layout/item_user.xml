@@ -43,6 +43,10 @@
                 android:id="@+id/userMeta"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
+                android:tooltipText="@string/tap_to_toggle"
+                android:background="?attr/selectableItemBackground"
                 android:textAppearance="?attr/textAppearanceBodySmall" />
         </LinearLayout>
 
