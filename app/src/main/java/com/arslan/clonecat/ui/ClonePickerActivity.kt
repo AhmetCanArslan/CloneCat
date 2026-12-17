@@ -21,6 +21,10 @@ class ClonePickerActivity : BaseActivity() {
     companion object {
         const val EXTRA_USER_LABEL = "user_label"
         const val EXTRA_INSTALLED = "installed"
+        const val EXTRA_SELECTED = "selected"
+        const val EXTRA_SOURCE_USER = "source_user"
+        const val EXTRA_TITLE = "title"
+        const val EXTRA_ACTION = "action"
         const val RESULT_PACKAGES = "packages"
     }
 
@@ -29,6 +33,8 @@ class ClonePickerActivity : BaseActivity() {
 
     private val selected = linkedSetOf<String>()
     private val installed by lazy { intent.getStringArrayExtra(EXTRA_INSTALLED).orEmpty().toSet() }
+    private val sourceUser by lazy { intent.getIntExtra(EXTRA_SOURCE_USER, 0) }
+    private val actionText by lazy { intent.getIntExtra(EXTRA_ACTION, R.string.clone_selected) }
     private var candidates: List<PickApp> = emptyList()
     private var systemFlags: Map<String, Boolean> = emptyMap()
     private var showSystem = false
@@ -42,13 +48,14 @@ class ClonePickerActivity : BaseActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         val target = intent.getStringExtra(EXTRA_USER_LABEL)
         title = if (target.isNullOrBlank()) getString(R.string.select_apps_title)
-        else getString(R.string.clone_title, target)
+        else getString(intent.getIntExtra(EXTRA_TITLE, R.string.clone_title), target)
+        selected.addAll(intent.getStringArrayExtra(EXTRA_SELECTED).orEmpty())
 
         adapter = PickAppAdapter(
             selected,
             installed,
             bindIcon = { pkg, apply ->
-                lifecycleScope.launch { apply(AppRepository.icon(this@ClonePickerActivity, 0, pkg)) }
+                lifecycleScope.launch { apply(AppRepository.icon(this@ClonePickerActivity, sourceUser, pkg)) }
             },
             onToggle = { updateFab() }
         )
@@ -92,7 +99,7 @@ class ClonePickerActivity : BaseActivity() {
     private fun load() {
         binding.progress.visibility = View.VISIBLE
         lifecycleScope.launch {
-            val (list, system) = loadPickApps(this@ClonePickerActivity, emptySet())
+            val (list, system) = loadPickApps(this@ClonePickerActivity, sourceUser)
             candidates = list
             systemFlags = system
             binding.progress.visibility = View.GONE
@@ -114,7 +121,7 @@ class ClonePickerActivity : BaseActivity() {
     }
 
     private fun updateFab() {
-        binding.cloneFab.text = getString(R.string.clone_selected, selected.size)
+        binding.cloneFab.text = getString(actionText, selected.size)
         binding.cloneFab.visibility = if (selected.isEmpty()) View.GONE else View.VISIBLE
     }
 }

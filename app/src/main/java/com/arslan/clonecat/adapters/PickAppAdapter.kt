@@ -61,12 +61,12 @@ class PickAppAdapter(
     }
 }
 
-suspend fun loadPickApps(context: Context, exclude: Set<String>): Pair<List<PickApp>, Map<String, Boolean>> {
-    val apps = AppRepository.appsFor(0).filter { it.packageName !in exclude }
+suspend fun loadPickApps(context: Context, userId: Int): Pair<List<PickApp>, Map<String, Boolean>> {
+    val apps = AppRepository.appsFor(userId)
     val system = apps.associate { it.packageName to it.isSystem }
     val list = coroutineScope {
         apps.map { app ->
-            async { PickApp(app.packageName, AppRepository.label(context, 0, app.packageName)) }
+            async { PickApp(app.packageName, AppRepository.label(context, userId, app.packageName)) }
         }.awaitAll()
     }.sortedBy { it.label.lowercase() }
     return list to system
