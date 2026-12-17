@@ -2,8 +2,20 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/action_files"
+        android:title="@string/action_files"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_pin_all"
         android:title="@string/action_pin_all"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_remove_apps"
+        android:title="@string/action_remove_apps"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_sync_apps"
+        android:title="@string/action_sync_apps"
         app:showAsAction="never" />
     <item
         android:id="@+id/action_export_user"

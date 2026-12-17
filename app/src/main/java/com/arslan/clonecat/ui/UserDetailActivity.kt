@@ -73,10 +73,15 @@ class UserDetailActivity : BaseActivity() {
         ActivityResultContracts.StartActivityForResult()
     ) { load() }
 
-    private val clonePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val packages = result.data?.getStringArrayExtra(ClonePickerActivity.RESULT_PACKAGES).orEmpty()
-        if (result.resultCode == RESULT_OK && packages.isNotEmpty()) cloneInto(packages.toList())
-    }
+    private val clonePicker = appPicker { cloneInto(it) }
+    private val removePicker = appPicker { confirmRemoveApps(it) }
+    private val syncPicker = appPicker { confirmSync(it) }
+
+    private fun appPicker(onPicked: (List<String>) -> Unit) =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val packages = result.data?.getStringArrayExtra(ClonePickerActivity.RESULT_PACKAGES).orEmpty()
+            if (result.resultCode == RESULT_OK && packages.isNotEmpty()) onPicked(packages.toList())
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -137,6 +142,7 @@ class UserDetailActivity : BaseActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.user_detail, menu)
+        menu.findItem(R.id.action_sync_apps).isVisible = user.id != 0
         return true
     }
 
@@ -145,8 +151,26 @@ class UserDetailActivity : BaseActivity() {
             finish()
             true
         }
+        R.id.action_files -> {
+            startActivity(
+                Intent(this, FilesActivity::class.java)
+                    .putExtra(FilesActivity.EXTRA_USER_ID, user.id)
+                    .putExtra(FilesActivity.EXTRA_USER_NAME, user.name)
+                    .putExtra(FilesActivity.EXTRA_USER_TYPE, user.type.name)
+                    .putExtra(FilesActivity.EXTRA_USER_RUNNING, user.running)
+            )
+            true
+        }
         R.id.action_pin_all -> {
             pinAll()
+            true
+        }
+        R.id.action_remove_apps -> {
+            openRemovePicker()
+            true
+        }
+        R.id.action_sync_apps -> {
+            openSyncPicker()
             true
         }
         R.id.action_export_user -> {
@@ -390,23 +414,101 @@ class UserDetailActivity : BaseActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.remove_title)
             .setMessage(getString(R.string.remove_message, app.packageName, user.label(this@UserDetailActivity)))
-            .setPositiveButton(R.string.remove) { _, _ ->
-                lifecycleScope.launch {
-                    val result = AppRepository.uninstall(user.id, app.packageName)
-                    if (!result.success) toast(DeviceErrors.explain(this@UserDetailActivity, result)) else load()
-                }
-            }
+            .setPositiveButton(R.string.remove) { _, _ -> remove(app, false) }
+            .setNeutralButton(R.string.remove_keep_data) { _, _ -> remove(app, true) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    private fun remove(app: AppEntry, keepData: Boolean) {
+        lifecycleScope.launch {
+            val result = AppRepository.uninstall(user.id, app.packageName, keepData)
+            if (!result.success) toast(DeviceErrors.explain(this@UserDetailActivity, result)) else load()
+        }
+    }
+
+    private fun openRemovePicker() {
+        removePicker.launch(
+            Intent(this, ClonePickerActivity::class.java)
+                .putExtra(ClonePickerActivity.EXTRA_USER_LABEL, user.label(this))
+                .putExtra(ClonePickerActivity.EXTRA_SOURCE_USER, user.id)
+                .putExtra(ClonePickerActivity.EXTRA_TITLE, R.string.remove_apps_title)
+                .putExtra(ClonePickerActivity.EXTRA_ACTION, R.string.remove_selected)
+        )
+    }
+
+    private fun confirmRemoveApps(packages: List<String>) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.remove_apps_title, user.label(this)))
+            .setMessage(packages.joinToString("\n"))
+            .setPositiveButton(R.string.remove) { _, _ -> lifecycleScope.launch { removeApps(packages, false) } }
+            .setNeutralButton(R.string.remove_keep_data) { _, _ -> lifecycleScope.launch { removeApps(packages, true) } }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private suspend fun removeApps(packages: List<String>, keepData: Boolean): Boolean {
+        val failures = mutableListOf<String>()
+        val finished = runBatch(R.string.removing, packages, { it }) { pkg ->
+            val result = AppRepository.uninstall(user.id, pkg, keepData)
+            if (!result.success) failures.add("$pkg: ${DeviceErrors.explain(this, result)}")
+        }
+        if (failures.isNotEmpty()) showFailures(R.string.remove_failed_title, failures)
+        load()
+        return finished
+    }
+
+    private fun openSyncPicker() {
+        lifecycleScope.launch {
+            val (system, regular) = AppRepository.appsFor(user.id).partition { it.isSystem }
+            syncPicker.launch(
+                Intent(this@UserDetailActivity, ClonePickerActivity::class.java)
+                    .putExtra(ClonePickerActivity.EXTRA_USER_LABEL, user.label(this@UserDetailActivity))
+                    .putExtra(ClonePickerActivity.EXTRA_INSTALLED, system.map { it.packageName }.toTypedArray())
+                    .putExtra(ClonePickerActivity.EXTRA_SELECTED, regular.map { it.packageName }.toTypedArray())
+                    .putExtra(ClonePickerActivity.EXTRA_TITLE, R.string.sync_title)
+                    .putExtra(ClonePickerActivity.EXTRA_ACTION, R.string.sync_selected)
+            )
+        }
+    }
+
+    private fun confirmSync(picked: List<String>) {
+        lifecycleScope.launch {
+            val current = AppRepository.appsFor(user.id)
+            val toInstall = picked - current.map { it.packageName }.toSet()
+            val toRemove = current.filter { !it.isSystem }.map { it.packageName } - picked.toSet()
+            if (toInstall.isEmpty() && toRemove.isEmpty()) {
+                toast(getString(R.string.sync_nothing))
+                return@launch
+            }
+            MaterialAlertDialogBuilder(this@UserDetailActivity)
+                .setTitle(getString(R.string.sync_title, user.label(this@UserDetailActivity)))
+                .setMessage(getString(R.string.sync_message, toInstall.joinToString("\n"), toRemove.joinToString("\n")))
+                .setPositiveButton(R.string.sync) { _, _ ->
+                    lifecycleScope.launch { if (removeApps(toRemove, false)) cloneInto(toInstall) }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
     }
 
     private fun showAppActions(app: AppEntry) {
         MaterialAlertDialogBuilder(this)
             .setTitle(app.packageName)
-            .setItems(arrayOf(getString(R.string.force_stop))) { _, _ ->
-                runUserAction { AppRepository.forceStop(user.id, app.packageName) }
+            .setItems(arrayOf(getString(R.string.force_stop), getString(R.string.app_info))) { _, index ->
+                if (index == 0) runUserAction { AppRepository.forceStop(user.id, app.packageName) }
+                else openAppInfo(app)
             }
             .show()
+    }
+
+    private fun openAppInfo(app: AppEntry) {
+        lifecycleScope.launch {
+            if (!user.running) UserRepository.startUser(user.id)
+            val result = AppRepository.appInfo(user.id, app.packageName)
+            if (!result.success) toast(DeviceErrors.explain(this@UserDetailActivity, result))
+            else if (user.type == UserType.SECONDARY) toast(getString(R.string.secondary_launch_hint))
+        }
     }
 
     private fun confirmRemoveUser() {
@@ -434,23 +536,19 @@ class UserDetailActivity : BaseActivity() {
 
     private fun cloneInto(packages: List<String>) {
         if (packages.isEmpty()) return
-        binding.swipeRefresh.isRefreshing = true
         lifecycleScope.launch {
             val failures = mutableListOf<String>()
-            packages.forEach { pkg ->
+            var done = 0
+            runBatch(R.string.cloning, packages, { it }) { pkg ->
                 val result = AppRepository.install(user.id, pkg)
-                if (!result.success) failures.add("$pkg: ${DeviceErrors.explain(this@UserDetailActivity, result)}")
+                if (result.success) done++
+                else failures.add("$pkg: ${DeviceErrors.explain(this@UserDetailActivity, result)}")
             }
-            binding.swipeRefresh.isRefreshing = false
             val lost = AppRepository.takeLostPlaySource()
             if (failures.isEmpty()) {
-                toast(getString(R.string.clone_done, packages.size))
+                toast(getString(R.string.clone_done, done))
             } else {
-                MaterialAlertDialogBuilder(this@UserDetailActivity)
-                    .setTitle(R.string.clone_failed_title)
-                    .setMessage(failures.joinToString("\n\n"))
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show()
+                showFailures(R.string.clone_failed_title, failures)
             }
             warnLostPlaySource(lost)
             val missing = AppRepository.missingPlayStack(user.id)
