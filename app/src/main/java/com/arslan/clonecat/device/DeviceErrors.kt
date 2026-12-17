@@ -6,21 +6,24 @@ import com.arslan.clonecat.shell.ShellResult
 
 object DeviceErrors {
 
+    private val messages = listOf(
+        "install_failed_user_restricted" to R.string.error_user_restricted,
+        "maximum user limit" to R.string.error_user_limit,
+        "cannot add more" to R.string.error_user_limit,
+        "couldn't create user" to R.string.error_user_limit,
+        "unable to install on cloned user" to R.string.error_clone_blocked,
+        "not running" to R.string.error_user_stopped,
+        "not unlocked" to R.string.error_user_stopped,
+        "do not have permission" to R.string.error_no_permission,
+        "security exception" to R.string.error_no_permission,
+        "no such user" to R.string.error_no_user,
+        "bad user number" to R.string.error_no_user,
+        "unknown package" to R.string.error_unknown_package
+    )
+
     fun explain(context: Context, result: ShellResult): String {
         val text = result.output.ifBlank { context.getString(R.string.error_exit_code, result.exitCode) }
-        val lower = text.lowercase()
-        return when {
-            lower.contains("unable to install on cloned user") ->
-                context.getString(R.string.error_clone_blocked)
-            lower.contains("not running") || lower.contains("not unlocked") ->
-                context.getString(R.string.error_user_stopped)
-            lower.contains("do not have permission") || lower.contains("security exception") ->
-                context.getString(R.string.error_no_permission)
-            lower.contains("no such user") || lower.contains("bad user number") ->
-                context.getString(R.string.error_no_user)
-            lower.contains("unknown package") ->
-                context.getString(R.string.error_unknown_package)
-            else -> text
-        }
+        val message = messages.firstOrNull { (needle, _) -> text.contains(needle, ignoreCase = true) }
+        return message?.let { context.getString(it.second) } ?: text
     }
 }
