@@ -2,9 +2,10 @@ package com.arslan.clonecat.cmd
 
 import android.annotation.SuppressLint
 import android.os.Build
+import com.arslan.clonecat.device.UserType
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 
-data class DeviceCommand(val argv: String, val label: String)
+data class DeviceCommand(val argv: String, val label: String, val secret: Boolean = false)
 
 object AdbCommandBuilder {
 
@@ -40,8 +41,15 @@ object AdbCommandBuilder {
     fun installExisting(userId: Int, pkg: String) =
         DeviceCommand("pm install-existing --user $userId $pkg", "Clone $pkg into user $userId")
 
-    fun uninstall(userId: Int, pkg: String) =
-        DeviceCommand("pm uninstall --user $userId $pkg", "Remove $pkg from user $userId")
+    fun uninstall(userId: Int, pkg: String, keepData: Boolean) = DeviceCommand(
+        "pm uninstall ${if (keepData) "-k " else ""}--user $userId $pkg",
+        "Remove $pkg from user $userId"
+    )
+
+    fun appInfo(userId: Int, pkg: String) = DeviceCommand(
+        "am start --user $userId -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:$pkg",
+        "Open app info of $pkg in user $userId"
+    )
 
     fun installCreate(userId: Int, pkg: String) = DeviceCommand(
         "pm install-create --user $userId -r -t -d -i com.android.vending",
@@ -90,8 +98,15 @@ object AdbCommandBuilder {
     fun forceStop(userId: Int, pkg: String) =
         DeviceCommand("am force-stop --user $userId $pkg", "Force stop $pkg in user $userId")
 
-    fun createWorkProfile(name: String) =
-        DeviceCommand("pm create-user --profileOf 0 --managed '$name'", "Create work profile")
+    fun createUser(name: String, type: UserType): DeviceCommand {
+        val options = when (type) {
+            UserType.MANAGED -> "--profileOf 0 --managed "
+            UserType.CLONE -> "--profileOf 0 --user-type android.os.usertype.profile.CLONE "
+            else -> ""
+        }
+        val quoted = "'" + name.replace("'", "'\\''") + "'"
+        return DeviceCommand("pm create-user $options$quoted", "Create ${type.name} user")
+    }
 
     fun removeUser(userId: Int) = DeviceCommand("pm remove-user $userId", "Remove user $userId")
 
@@ -99,7 +114,8 @@ object AdbCommandBuilder {
 
     fun unlockUser(userId: Int, credential: String) = DeviceCommand(
         "cmd lock_settings verify --user $userId --old $credential",
-        "Unlock user $userId"
+        "Unlock user $userId",
+        secret = true
     )
 
     @delegate:SuppressLint("SoonBlockedPrivateApi")
@@ -115,4 +131,46 @@ object AdbCommandBuilder {
         "service call user $quietModeCode s16 com.android.shell i32 0 i32 $userId i32 0 i32 0",
         "Ask to unlock user $userId"
     )
+
+    fun listFiles(userId: Int, relDir: String): DeviceCommand {
+        val prefix = "/storage/emulated/$userId/$relDir"
+        val where = "_data LIKE '${prefix.replace("'", "''")}%'"
+        return DeviceCommand(
+            "content query --user $userId --uri content://media/external/file " +
+                "--projection _id:_data:_display_name:mime_type:_size --where ${q(where)}",
+            "List files of user $userId in $relDir"
+        )
+    }
+
+    fun insertFile(userId: Int, displayName: String, relDir: String, mime: String) = DeviceCommand(
+        "content insert --user $userId --uri content://media/external/file " +
+            "--bind ${q("_display_name:s:$displayName")} " +
+            "--bind ${q("relative_path:s:${relDir.ifEmpty { "/" }}")} " +
+            "--bind ${q("mime_type:s:$mime")}",
+        "Create $displayName in user $userId"
+    )
+
+    fun renameFile(userId: Int, id: Long, displayName: String) = DeviceCommand(
+        "content update --user $userId --uri content://media/external/file/$id " +
+            "--bind ${q("_display_name:s:$displayName")}",
+        "Rename file $id of user $userId"
+    )
+
+    fun deleteFile(userId: Int, id: Long) = DeviceCommand(
+        "content delete --user $userId --uri content://media/external/file/$id",
+        "Delete file $id of user $userId"
+    )
+
+    fun copyFileStream(sourceUser: Int, sourceId: Long, targetUser: Int, targetId: Long) = DeviceCommand(
+        "content read --user $sourceUser --uri content://media/external/file/$sourceId | " +
+            "content write --user $targetUser --uri content://media/external/file/$targetId",
+        "Copy file $sourceId from user $sourceUser to file $targetId of user $targetUser"
+    )
+
+    fun readFileBase64(userId: Int, id: Long) = DeviceCommand(
+        "content read --user $userId --uri content://media/external/file/$id | base64",
+        "Read file $id of user $userId"
+    )
+
+    private fun q(value: String) = "'" + value.replace("'", "'\\''") + "'"
 }

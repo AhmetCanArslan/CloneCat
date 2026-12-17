@@ -10,7 +10,7 @@ import kotlinx.coroutines.coroutineScope
 object Device {
 
     suspend fun run(command: DeviceCommand): ShellResult {
-        return ShizukuShell.exec(command.argv)
+        return ShizukuShell.exec(command.argv).also { CommandLog.add(command, it) }
     }
 
     suspend fun runAll(commands: List<DeviceCommand>): List<ShellResult> = coroutineScope {

@@ -3,6 +3,7 @@ package com.arslan.clonecat.device
 import android.content.Context
 import com.arslan.clonecat.R
 import com.arslan.clonecat.cmd.AdbCommandBuilder
+import com.arslan.clonecat.shell.ShellResult
 import kotlinx.coroutines.delay
 
 enum class UserType(val labelRes: Int) {
@@ -39,6 +40,7 @@ data class DeviceUser(
 object UserRepository {
 
     private val USER_LINE = Regex("""UserInfo\{(\d+):([^:]*):""")
+    private val CREATED_USER = Regex("""created user id (\d+)""")
     private val TYPE_LINE = Regex("""Type:\s*(\S+)""")
     private val STATE_LINE = Regex("""State:\s*(\S+)""")
     private val UNLOCK_TIME_LINE = Regex("""Unlock time:\s*(.+)""")
@@ -119,7 +121,11 @@ object UserRepository {
 
     suspend fun stopUser(id: Int) = Device.run(AdbCommandBuilder.stopUser(id))
 
-    suspend fun createWorkProfile(name: String) = Device.run(AdbCommandBuilder.createWorkProfile(name))
+    suspend fun createUser(name: String, type: UserType): ShellResult {
+        val result = Device.run(AdbCommandBuilder.createUser(name, type))
+        CREATED_USER.find(result.stdout)?.let { startUser(it.groupValues[1].toInt()) }
+        return result
+    }
 
     suspend fun removeUser(id: Int) = Device.run(AdbCommandBuilder.removeUser(id))
 

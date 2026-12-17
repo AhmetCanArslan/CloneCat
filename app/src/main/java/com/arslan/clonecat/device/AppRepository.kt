@@ -250,9 +250,11 @@ object AppRepository {
 
     suspend fun forceStop(userId: Int, pkg: String) = Device.run(AdbCommandBuilder.forceStop(userId, pkg))
 
-    suspend fun uninstall(userId: Int, pkg: String): ShellResult {
+    suspend fun appInfo(userId: Int, pkg: String) = Device.run(AdbCommandBuilder.appInfo(userId, pkg))
+
+    suspend fun uninstall(userId: Int, pkg: String, keepData: Boolean): ShellResult {
         synchronized(appCache) { appCache.remove(userId) }
-        return Device.run(AdbCommandBuilder.uninstall(userId, pkg))
+        return Device.run(AdbCommandBuilder.uninstall(userId, pkg, keepData))
     }
 
     suspend fun launcherComponent(context: Context, userId: Int, pkg: String): String? {
