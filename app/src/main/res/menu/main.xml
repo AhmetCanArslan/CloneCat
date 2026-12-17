@@ -10,6 +10,10 @@
         android:title="@string/action_private_pin"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_command_log"
+        android:title="@string/action_command_log"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_about"
         android:title="@string/action_about"
         app:showAsAction="never" />

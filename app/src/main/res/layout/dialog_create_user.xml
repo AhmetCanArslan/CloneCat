@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="8dp">
+
+    <EditText
+        android:id="@+id/nameField"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/create_user_name_hint"
+        android:importantForAutofill="no"
+        android:inputType="textCapWords"
+        android:maxLength="24" />
+
+    <RadioGroup
+        android:id="@+id/typeGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:checkedButton="@id/typeManaged">
+
+        <RadioButton
+            android:id="@+id/typeManaged"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="@string/create_type_managed" />
+
+        <RadioButton
+            android:id="@+id/typeClone"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="@string/create_type_clone" />
+
+        <RadioButton
+            android:id="@+id/typeSecondary"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="@string/create_type_secondary" />
+    </RadioGroup>
+</LinearLayout>

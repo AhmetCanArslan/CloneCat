@@ -33,14 +33,13 @@
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/createProfileButton"
+        android:id="@+id/createUserButton"
         style="@style/Widget.Material3.Button.TonalButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|start"
         android:layout_margin="16dp"
-        android:text="@string/action_create_profile"
-        android:visibility="gone" />
+        android:text="@string/action_create_user" />
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/cloneFab"

@@ -1,6 +1,9 @@
 package com.arslan.clonecat.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.text.InputType
 import android.view.Menu
@@ -14,7 +17,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.arslan.clonecat.R
 import com.arslan.clonecat.adapters.UserAdapter
 import com.arslan.clonecat.databinding.ActivityMainBinding
+import com.arslan.clonecat.databinding.DialogCreateUserBinding
 import com.arslan.clonecat.device.AppRepository
+import com.arslan.clonecat.device.CommandLog
 import com.arslan.clonecat.device.DeviceErrors
 import com.arslan.clonecat.device.DeviceUser
 import com.arslan.clonecat.device.PrivateCredentialStore
@@ -74,7 +79,7 @@ class MainActivity : BaseActivity() {
         binding.userList.layoutManager = LinearLayoutManager(this)
         binding.userList.adapter = adapter
         binding.swipeRefresh.setOnRefreshListener { load() }
-        binding.createProfileButton.setOnClickListener { confirmCreateProfile() }
+        binding.createUserButton.setOnClickListener { showCreateUser() }
         binding.cloneFab.setOnClickListener {
             clonePicker.launch(Intent(this, ClonePickerActivity::class.java))
         }
@@ -98,6 +103,10 @@ class MainActivity : BaseActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
         R.id.action_setup -> {
             startActivity(Intent(this, SetupActivity::class.java))
+            true
+        }
+        R.id.action_command_log -> {
+            showCommandLog()
             true
         }
         R.id.action_about -> {
@@ -161,18 +170,47 @@ class MainActivity : BaseActivity() {
             .show()
     }
 
-    private fun confirmCreateProfile() {
+    private fun showCreateUser() {
+        val dialog = DialogCreateUserBinding.inflate(layoutInflater)
+        val defaultName = getString(R.string.create_user_default_name, users.size)
+        dialog.nameField.setText(defaultName)
+        dialog.typeClone.visibility = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) View.VISIBLE else View.GONE
         MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.action_create_profile)
-            .setMessage(R.string.create_profile_message)
+            .setTitle(R.string.action_create_user)
+            .setMessage(R.string.create_user_message)
+            .setView(dialog.root)
             .setPositiveButton(R.string.create) { _, _ ->
-                lifecycleScope.launch {
-                    val result = UserRepository.createWorkProfile("Work")
-                    toast(if (result.success) getString(R.string.done) else DeviceErrors.explain(this@MainActivity, result))
-                    load()
+                val type = when (dialog.typeGroup.checkedRadioButtonId) {
+                    R.id.typeClone -> UserType.CLONE
+                    R.id.typeSecondary -> UserType.SECONDARY
+                    else -> UserType.MANAGED
                 }
+                createUser(dialog.nameField.text.toString().trim().ifBlank { defaultName }, type)
             }
             .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun createUser(name: String, type: UserType) {
+        binding.createUserButton.isEnabled = false
+        lifecycleScope.launch {
+            val result = UserRepository.createUser(name, type)
+            binding.createUserButton.isEnabled = true
+            toast(if (result.success) getString(R.string.done) else DeviceErrors.explain(this@MainActivity, result))
+            load()
+        }
+    }
+
+    private fun showCommandLog() {
+        val log = CommandLog.text()
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.action_command_log)
+            .setMessage(log)
+            .setPositiveButton(android.R.string.ok, null)
+            .setNeutralButton(R.string.clear_log) { _, _ -> CommandLog.clear() }
+            .setNegativeButton(android.R.string.copy) { _, _ ->
+                getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("CloneCat", log))
+            }
             .show()
     }
 
@@ -180,8 +218,6 @@ class MainActivity : BaseActivity() {
         lifecycleScope.launch {
             users = UserRepository.listUsers()
             adapter.submit(users)
-            binding.createProfileButton.visibility =
-                if (users.none { it.type == UserType.MANAGED }) View.VISIBLE else View.GONE
             binding.swipeRefresh.isRefreshing = false
             binding.emptyView.visibility = if (users.isEmpty()) View.VISIBLE else View.GONE
             syncShortcuts(users)
@@ -209,28 +245,24 @@ class MainActivity : BaseActivity() {
 
     private fun cloneInto(targets: List<DeviceUser>, packages: List<String>) {
         if (targets.isEmpty()) return
-        binding.swipeRefresh.isRefreshing = true
         lifecycleScope.launch {
             val failures = mutableListOf<String>()
             var done = 0
-            targets.forEach { user ->
+            val jobs = targets.flatMap { user ->
                 val installed = AppRepository.appsFor(user.id).map { it.packageName }.toSet()
-                packages.filter { it !in installed }.forEach { pkg ->
-                    val result = AppRepository.install(user.id, pkg)
-                    if (result.success) done++
-                    else failures.add("${user.label(this@MainActivity)} · $pkg: ${DeviceErrors.explain(this@MainActivity, result)}")
-                }
+                (packages - installed).map { user to it }
             }
-            binding.swipeRefresh.isRefreshing = false
+            val name = { (user, pkg): Pair<DeviceUser, String> -> "${user.label(this@MainActivity)} · $pkg" }
+            runBatch(R.string.cloning, jobs, name) { job ->
+                val result = AppRepository.install(job.first.id, job.second)
+                if (result.success) done++
+                else failures.add("${name(job)}: ${DeviceErrors.explain(this@MainActivity, result)}")
+            }
             val lost = AppRepository.takeLostPlaySource()
             if (failures.isEmpty()) {
                 toast(getString(R.string.clone_done, done))
             } else {
-                MaterialAlertDialogBuilder(this@MainActivity)
-                    .setTitle(R.string.clone_failed_title)
-                    .setMessage(failures.joinToString("\n\n"))
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show()
+                showFailures(R.string.clone_failed_title, failures)
             }
             warnLostPlaySource(lost)
         }
