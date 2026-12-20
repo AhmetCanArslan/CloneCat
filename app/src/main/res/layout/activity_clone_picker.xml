@@ -82,6 +82,9 @@
     </LinearLayout>
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        app:elevation="0dp"
+        app:hoveredFocusedTranslationZ="0dp"
+        app:pressedTranslationZ="0dp"
         android:id="@+id/cloneFab"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
