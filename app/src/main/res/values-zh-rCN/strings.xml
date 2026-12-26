@@ -210,4 +210,8 @@
     <string name="action_stop_all_users">停止所有用户</string>
     <string name="stopping">正在停止</string>
     <string name="stop_failed_title">部分用户无法停止</string>
+    <string name="action_rename_user">重命名用户</string>
+    <string name="rename_user_message">会先尝试更改 Android 中的名称，这需要以 root 运行的 Shizuku 和 Android 14 或更高版本。否则仅更改 CloneCat 及其快捷方式中显示的名称。留空可移除 CloneCat 名称。</string>
+    <string name="rename_user_system">已在 Android 中重命名。</string>
+    <string name="rename_user_local">Android 不允许重命名。仅更改了 CloneCat 中的名称。</string>
 </resources>

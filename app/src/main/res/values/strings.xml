@@ -210,4 +210,8 @@
     <string name="action_stop_all_users">Stop all users</string>
     <string name="stopping">Stopping</string>
     <string name="stop_failed_title">Some users could not be stopped</string>
+    <string name="action_rename_user">Rename user</string>
+    <string name="rename_user_message">Tries to change the name in Android first, which needs Shizuku running as root and Android 14 or newer. Otherwise only the name shown in CloneCat and its shortcuts changes. Leave empty to remove the CloneCat name.</string>
+    <string name="rename_user_system">Renamed in Android.</string>
+    <string name="rename_user_local">Android did not allow the rename. The name changed only in CloneCat.</string>
 </resources>

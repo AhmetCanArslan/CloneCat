@@ -32,6 +32,7 @@ No root, no PC, no ADB cable. Everything runs on-device through Shizuku.
 - Uninstall apps from a specific user without touching the main profile
 - Start or stop a user with one tap from the user list, or from a pinned pause/resume shortcut
 - Stop all other users at once from the menu
+- Rename users, in Android itself when Shizuku runs as root on Android 14+, otherwise inside CloneCat
 - Force stop a single app inside a user
 - Create work, clone and secondary users with a custom name, and delete them
 - Remove several apps at once, optionally keeping their data

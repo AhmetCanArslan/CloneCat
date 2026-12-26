@@ -143,6 +143,10 @@ class UserDetailActivity : BaseActivity() {
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.user_detail, menu)
         menu.findItem(R.id.action_sync_apps).isVisible = user.id != 0
+        menu.findItem(R.id.action_rename_user).setOnMenuItemClickListener {
+            renameUser()
+            true
+        }
         return true
     }
 
@@ -328,6 +332,43 @@ class UserDetailActivity : BaseActivity() {
             if (!result.success) toast(DeviceErrors.explain(this@UserDetailActivity, result))
             else if (user.type == UserType.SECONDARY) toast(getString(R.string.secondary_launch_hint))
         }
+    }
+
+    private fun renameUser() {
+        val field = android.widget.EditText(this).apply {
+            setText(user.label(this@UserDetailActivity))
+            hint = user.name
+            setSingleLine(true)
+        }
+        val container = android.widget.LinearLayout(this).apply {
+            setPadding(48, 16, 48, 0)
+            addView(field, android.widget.LinearLayout.LayoutParams.MATCH_PARENT, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.action_rename_user)
+            .setMessage(R.string.rename_user_message)
+            .setView(container)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                lifecycleScope.launch { applyUserName(field.text.toString().trim()) }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private suspend fun applyUserName(name: String) {
+        val renamed = name.isNotEmpty() && UserRepository.renameUser(user.id, name).success
+        if (renamed) {
+            user = user.copy(name = name)
+            intent.putExtra(EXTRA_USER_NAME, name)
+        }
+        UiPrefs.setUserName(this, user.id, if (renamed) "" else name)
+        title = user.label(this)
+        toast(getString(when {
+            renamed -> R.string.rename_user_system
+            name.isEmpty() -> R.string.done
+            else -> R.string.rename_user_local
+        }))
+        ShortcutRepository.refreshUser(this, user)
     }
 
     private fun pickUserColor() {
@@ -522,7 +563,12 @@ class UserDetailActivity : BaseActivity() {
             .setPositiveButton(R.string.remove) { _, _ ->
                 lifecycleScope.launch {
                     val result = UserRepository.removeUser(user.id)
-                    if (!result.success) toast(DeviceErrors.explain(this@UserDetailActivity, result)) else finish()
+                    if (!result.success) {
+                        toast(DeviceErrors.explain(this@UserDetailActivity, result))
+                        return@launch
+                    }
+                    UiPrefs.setUserName(this@UserDetailActivity, user.id, "")
+                    finish()
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)

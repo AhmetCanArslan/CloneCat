@@ -34,6 +34,10 @@
         android:title="@string/action_stop_user"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_rename_user"
+        android:title="@string/action_rename_user"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_user_color"
         android:title="@string/action_user_color"
         app:showAsAction="never" />

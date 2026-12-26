@@ -210,4 +210,8 @@
     <string name="action_stop_all_users">Tüm kullanıcıları durdur</string>
     <string name="stopping">Durduruluyor</string>
     <string name="stop_failed_title">Bazı kullanıcılar durdurulamadı</string>
+    <string name="action_rename_user">Kullanıcıyı yeniden adlandır</string>
+    <string name="rename_user_message">Önce Android\'deki ad değiştirilmeye çalışılır; bunun için root ile çalışan Shizuku ve Android 14 veya üstü gerekir. Olmazsa yalnızca CloneCat ve kısayollarında görünen ad değişir. CloneCat adını kaldırmak için boş bırakın.</string>
+    <string name="rename_user_system">Ad Android\'de değiştirildi.</string>
+    <string name="rename_user_local">Android ad değişikliğine izin vermedi. Ad yalnızca CloneCat\'te değişti.</string>
 </resources>
