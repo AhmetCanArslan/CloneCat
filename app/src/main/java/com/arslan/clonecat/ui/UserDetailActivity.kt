@@ -331,8 +331,8 @@ class UserDetailActivity : BaseActivity() {
     }
 
     private fun pickUserColor() {
-        val row = android.widget.LinearLayout(this).apply {
-            orientation = android.widget.LinearLayout.HORIZONTAL
+        val grid = android.widget.GridLayout(this).apply {
+            columnCount = 5
             setPadding(48, 32, 48, 8)
         }
         lateinit var dialog: androidx.appcompat.app.AlertDialog
@@ -351,13 +351,16 @@ class UserDetailActivity : BaseActivity() {
                 }
             }
             val size = (40 * resources.displayMetrics.density).toInt()
-            row.addView(swatch, android.widget.LinearLayout.LayoutParams(size, size).apply {
-                marginEnd = (8 * resources.displayMetrics.density).toInt()
+            grid.addView(swatch, android.widget.GridLayout.LayoutParams().apply {
+                width = size
+                height = size
+                val margin = (4 * resources.displayMetrics.density).toInt()
+                setMargins(margin, margin, margin, margin)
             })
         }
         dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.action_user_color)
-            .setView(row)
+            .setView(android.widget.ScrollView(this).apply { addView(grid) })
             .setNegativeButton(android.R.string.cancel, null)
             .create()
         dialog.show()
