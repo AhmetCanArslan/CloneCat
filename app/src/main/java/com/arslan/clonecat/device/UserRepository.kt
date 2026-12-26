@@ -4,6 +4,7 @@ import android.content.Context
 import com.arslan.clonecat.R
 import com.arslan.clonecat.cmd.AdbCommandBuilder
 import com.arslan.clonecat.shell.ShellResult
+import com.arslan.clonecat.ui.UiPrefs
 import kotlinx.coroutines.delay
 
 enum class UserType(val labelRes: Int) {
@@ -34,7 +35,9 @@ data class DeviceUser(
     val running: Boolean,
     val unlocked: Boolean
 ) {
-    fun label(context: Context): String = name.ifBlank { context.getString(R.string.user_fallback_name, id) }
+    fun label(context: Context): String = UiPrefs.userName(context, id)
+        .ifBlank { name }
+        .ifBlank { context.getString(R.string.user_fallback_name, id) }
 }
 
 object UserRepository {

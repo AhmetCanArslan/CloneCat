@@ -53,7 +53,7 @@ class MainActivity : BaseActivity() {
                 startActivity(
                     Intent(this, UserDetailActivity::class.java)
                         .putExtra(UserDetailActivity.EXTRA_USER_ID, user.id)
-                        .putExtra(UserDetailActivity.EXTRA_USER_NAME, user.label(this@MainActivity))
+                        .putExtra(UserDetailActivity.EXTRA_USER_NAME, user.name)
                         .putExtra(UserDetailActivity.EXTRA_USER_TYPE, user.type.name)
                         .putExtra(UserDetailActivity.EXTRA_USER_RUNNING, user.running)
                 )
