@@ -50,6 +50,14 @@
                 android:textAppearance="?attr/textAppearanceBodySmall" />
         </LinearLayout>
 
+        <ImageButton
+            android:id="@+id/toggleButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginHorizontal="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:tint="?attr/colorPrimary" />
+
         <com.google.android.material.chip.Chip
             android:id="@+id/typeChip"
             android:layout_width="wrap_content"

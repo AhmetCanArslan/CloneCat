@@ -1,6 +1,7 @@
 package com.arslan.clonecat.adapters
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.arslan.clonecat.R
@@ -44,6 +45,13 @@ class UserAdapter(
         holder.binding.typeChip.chipBackgroundColor =
             android.content.res.ColorStateList.valueOf(UserColors.of(context, user.id, user.type))
         holder.binding.pinScreenButton.setOnClickListener { onPinScreen(user) }
+        holder.binding.toggleButton.visibility = if (user.id == 0) View.GONE else View.VISIBLE
+        holder.binding.toggleButton.setImageResource(
+            if (user.running) R.drawable.ic_picon_stop else R.drawable.ic_picon_play_arrow
+        )
+        holder.binding.toggleButton.contentDescription =
+            context.getString(if (user.running) R.string.action_stop_user else R.string.action_start_user)
+        holder.binding.toggleButton.setOnClickListener { onToggleRunning(user) }
         holder.itemView.setOnClickListener { onClick(user) }
         holder.binding.userMeta.setOnClickListener { if (user.id != 0) onToggleRunning(user) }
     }
