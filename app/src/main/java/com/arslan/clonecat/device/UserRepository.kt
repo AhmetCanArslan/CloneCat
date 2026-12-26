@@ -39,7 +39,7 @@ data class DeviceUser(
 
 object UserRepository {
 
-    private val USER_LINE = Regex("""UserInfo\{(\d+):([^:]*):""")
+    private val USER_LINE = Regex("""UserInfo\{(\d+):(.*?):[^:]*\}""")
     private val CREATED_USER = Regex("""created user id (\d+)""")
     private val TYPE_LINE = Regex("""Type:\s*(\S+)""")
     private val STATE_LINE = Regex("""State:\s*(\S+)""")
