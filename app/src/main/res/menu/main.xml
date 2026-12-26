@@ -2,6 +2,10 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/action_stop_all_users"
+        android:title="@string/action_stop_all_users"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_setup"
         android:title="@string/action_setup"
         app:showAsAction="never" />

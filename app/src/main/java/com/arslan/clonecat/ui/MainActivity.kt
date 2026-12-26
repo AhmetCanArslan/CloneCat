@@ -101,6 +101,10 @@ class MainActivity : BaseActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
+        R.id.action_stop_all_users -> {
+            stopAllUsers()
+            true
+        }
         R.id.action_setup -> {
             startActivity(Intent(this, SetupActivity::class.java))
             true
@@ -122,6 +126,19 @@ class MainActivity : BaseActivity() {
             true
         }
         else -> super.onOptionsItemSelected(item)
+    }
+
+    private fun stopAllUsers() {
+        lifecycleScope.launch {
+            val failures = mutableListOf<String>()
+            val finished = runBatch(R.string.stopping, users.filter { it.running && it.id != 0 }, { it.label(this@MainActivity) }) { user ->
+                val result = UserRepository.stopUser(user.id)
+                if (!result.success) failures.add("${user.label(this@MainActivity)}: ${DeviceErrors.explain(this@MainActivity, result)}")
+            }
+            if (failures.isNotEmpty()) showFailures(R.string.stop_failed_title, failures)
+            else if (finished) toast(getString(R.string.done))
+            load()
+        }
     }
 
     private fun showAbout() {

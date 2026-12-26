@@ -207,4 +207,7 @@
     <string name="file_too_large">File is too large to open here.</string>
     <string name="delete_count_message">%1$d items will be permanently deleted.</string>
     <string name="deleting">Deleting</string>
+    <string name="action_stop_all_users">Stop all users</string>
+    <string name="stopping">Stopping</string>
+    <string name="stop_failed_title">Some users could not be stopped</string>
 </resources>

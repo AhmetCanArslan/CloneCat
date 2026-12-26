@@ -207,4 +207,7 @@
     <string name="file_too_large">Dosya buradan açılamayacak kadar büyük.</string>
     <string name="delete_count_message">%1$d öğe kalıcı olarak silinecek.</string>
     <string name="deleting">Siliniyor</string>
+    <string name="action_stop_all_users">Tüm kullanıcıları durdur</string>
+    <string name="stopping">Durduruluyor</string>
+    <string name="stop_failed_title">Bazı kullanıcılar durdurulamadı</string>
 </resources>

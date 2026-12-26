@@ -207,4 +207,7 @@
     <string name="file_too_large">文件太大，无法在此打开。</string>
     <string name="delete_count_message">%1$d 项将被永久删除。</string>
     <string name="deleting">正在删除</string>
+    <string name="action_stop_all_users">停止所有用户</string>
+    <string name="stopping">正在停止</string>
+    <string name="stop_failed_title">部分用户无法停止</string>
 </resources>
