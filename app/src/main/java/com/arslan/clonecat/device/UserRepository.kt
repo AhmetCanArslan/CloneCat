@@ -127,6 +127,8 @@ object UserRepository {
         return result
     }
 
+    suspend fun renameUser(id: Int, name: String) = Device.run(AdbCommandBuilder.renameUser(id, name))
+
     suspend fun removeUser(id: Int) = Device.run(AdbCommandBuilder.removeUser(id))
 
     suspend fun switchUser(id: Int) = Device.run(AdbCommandBuilder.switchUser(id))

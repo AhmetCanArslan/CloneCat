@@ -104,9 +104,11 @@ object AdbCommandBuilder {
             UserType.CLONE -> "--profileOf 0 --user-type android.os.usertype.profile.CLONE "
             else -> ""
         }
-        val quoted = "'" + name.replace("'", "'\\''") + "'"
-        return DeviceCommand("pm create-user $options$quoted", "Create ${type.name} user")
+        return DeviceCommand("pm create-user $options${q(name)}", "Create ${type.name} user")
     }
+
+    fun renameUser(userId: Int, name: String) =
+        DeviceCommand("pm rename-user $userId ${q(name)}", "Rename user $userId")
 
     fun removeUser(userId: Int) = DeviceCommand("pm remove-user $userId", "Remove user $userId")
 

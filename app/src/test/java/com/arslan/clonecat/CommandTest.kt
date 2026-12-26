@@ -19,6 +19,11 @@ class CommandTest {
     }
 
     @Test
+    fun renamedUserIsShellQuoted() {
+        assertEquals("pm rename-user 10 'a'\\''; reboot'", AdbCommandBuilder.renameUser(10, "a'; reboot").argv)
+    }
+
+    @Test
     fun credentialNeverReachesLog() {
         CommandLog.add(AdbCommandBuilder.unlockUser(11, "4821"), ShellResult(1, "Old password '4821' didn't match", ""))
         assertFalse(CommandLog.text().contains("4821"))
