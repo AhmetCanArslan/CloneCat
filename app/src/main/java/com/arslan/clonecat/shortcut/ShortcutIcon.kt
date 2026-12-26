@@ -50,17 +50,19 @@ object ShortcutIcon {
     fun custom(context: Context, id: String): Icon? =
         ShortcutCustomization.iconBitmap(context, id)?.let { Icon.createWithAdaptiveBitmap(it) }
 
-    fun userScreen(context: Context, user: DeviceUser): Icon {
+    fun userScreen(context: Context, user: DeviceUser, showUid: Boolean): Icon {
         val size = iconSize(context)
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        canvas.drawColor(UserColors.of(context, user.id, user.type))
+        val color = UserColors.of(context, user.id, user.type)
+        canvas.drawColor(color)
 
         val glyph = androidx.core.content.ContextCompat.getDrawable(context, R.drawable.ic_apps_grid)
             ?.apply { setTint(0xFFFFFFFF.toInt()) } ?: return Icon.createWithBitmap(bitmap)
         val inset = (size * 0.3f).toInt()
         glyph.setBounds(inset, inset, size - inset, size - inset)
         glyph.draw(canvas)
+        if (showUid) drawUid(bitmap, user.id, androidx.core.graphics.ColorUtils.blendARGB(color, 0xFF000000.toInt(), 0.5f))
 
         return Icon.createWithAdaptiveBitmap(bitmap)
     }

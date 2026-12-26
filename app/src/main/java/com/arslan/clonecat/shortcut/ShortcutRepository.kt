@@ -117,7 +117,7 @@ object ShortcutRepository {
         return ShortcutInfo.Builder(context, id)
             .setShortLabel(label)
             .setLongLabel(context.getString(com.arslan.clonecat.R.string.user_apps_long_label, label))
-            .setIcon(ShortcutIcon.custom(context, id) ?: ShortcutIcon.userScreen(context, user))
+            .setIcon(ShortcutIcon.custom(context, id) ?: ShortcutIcon.userScreen(context, user, ShortcutCustomization.uid(context, id)))
             .setIntent(intent)
             .build()
     }
